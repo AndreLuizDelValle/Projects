@@ -1,35 +1,35 @@
-# Sistema de Gestão de Oficina Mecânica
+# Auto Repair Shop Management System
 
-Sistema completo de gestão para oficinas mecânicas, desenvolvido com **Node.js**, **React** e **PostgreSQL**. Permite controlar clientes, veículos, ordens de serviço, estoque de peças e finanças em um único painel.
+A full-stack web application for managing auto repair shops, built with **Node.js**, **React**, and **PostgreSQL**. Manage clients, vehicles, service orders, parts inventory, and finances from a single dashboard.
 
-## Tecnologias
+## Tech Stack
 
 **Backend**
 - Node.js + Express
 - Sequelize ORM + PostgreSQL
-- JWT para autenticação
-- Helmet + express-rate-limit (segurança)
-- bcryptjs para hash de senhas
+- JWT authentication
+- Helmet + express-rate-limit (security)
+- bcryptjs for password hashing
 
 **Frontend**
 - React 18 + TypeScript
 - Vite
-- Context API para autenticação
+- Context API for authentication state
 
-## Funcionalidades
+## Features
 
-- Autenticação segura com JWT
-- Dashboard com visão geral da oficina
-- Gerenciamento de clientes
-- Gerenciamento de veículos (vinculados a clientes)
-- Ordens de serviço com histórico de status
-- Controle de estoque de peças
-- Módulo financeiro
-- Painel de configurações
+- Secure JWT-based authentication with role-based access control
+- Dashboard with shop overview
+- Client management
+- Vehicle management (linked to clients)
+- Service orders with full status history
+- Parts inventory control
+- Financial reporting module
+- Settings panel
 
-## Como rodar localmente
+## Running Locally
 
-### Pré-requisitos
+### Prerequisites
 
 - Node.js 18+
 - PostgreSQL 14+
@@ -37,15 +37,15 @@ Sistema completo de gestão para oficinas mecânicas, desenvolvido com **Node.js
 ### Backend
 
 ```bash
-# Na raiz do projeto
+# At the project root
 cp .env.example .env
-# Edite o .env com suas credenciais do banco
+# Fill in your database credentials in .env
 
 npm install
 npm run dev
 ```
 
-O servidor sobe em `http://localhost:3000`.
+Server runs at `http://localhost:3000`.
 
 ### Frontend
 
@@ -56,54 +56,54 @@ npm install
 npm run dev
 ```
 
-O frontend sobe em `http://localhost:5173`.
+Frontend runs at `http://localhost:5173`.
 
-### Banco de dados
+### Database
 
-Crie o banco antes de iniciar:
+Create the database before starting:
 
 ```sql
 CREATE DATABASE oficina_db;
 ```
 
-Na primeira execução, o Sequelize cria as tabelas automaticamente via `sync`.
+On first run, Sequelize automatically creates all tables via `sync`.
 
-## Estrutura do projeto
+## Project Structure
 
 ```
 oficina/
 ├── src/
-│   ├── config/         # Configuração do banco (Sequelize)
-│   ├── controllers/    # Lógica de negócio (clientes, veículos, ordens, peças, finanças)
-│   ├── middleware/     # Auth JWT, rate limit
-│   ├── models/         # Modelos Sequelize
-│   ├── routes/         # Rotas da API REST
-│   └── server.js       # Ponto de entrada
+│   ├── config/         # Database connection (Sequelize)
+│   ├── controllers/    # Business logic (clients, vehicles, orders, parts, finance)
+│   ├── middleware/     # JWT auth, rate limiting
+│   ├── models/         # Sequelize models
+│   ├── routes/         # REST API routes
+│   └── server.js       # Entry point
 ├── frontend/
 │   └── src/
-│       ├── auth/       # Contexto de autenticação
-│       ├── components/ # Componentes reutilizáveis
-│       └── pages/      # Páginas (Dashboard, Clientes, Veículos, Ordens, Peças, Finanças)
-├── scripts/            # Scripts utilitários
-├── .env.example        # Variáveis de ambiente (modelo)
+│       ├── auth/       # Authentication context
+│       ├── components/ # Reusable components
+│       └── pages/      # Pages (Dashboard, Clients, Vehicles, Orders, Parts, Finance)
+├── scripts/            # Utility scripts
+├── .env.example        # Environment variables template
 └── package.json
 ```
 
-## Variáveis de ambiente
+## Environment Variables
 
-Copie `.env.example` para `.env` e preencha:
+Copy `.env.example` to `.env` and fill in your values:
 
-| Variável | Descrição |
+| Variable | Description |
 |---|---|
-| `PORT` | Porta do servidor (padrão: 3000) |
-| `DB_HOST` | Host do PostgreSQL |
-| `DB_NAME` | Nome do banco |
-| `DB_USER` | Usuário do banco |
-| `DB_PASSWORD` | Senha do banco |
-| `JWT_SECRET` | Chave secreta para tokens JWT |
-| `ADMIN_DEFAULT_EMAIL` | E-mail do admin inicial |
-| `ADMIN_DEFAULT_PASSWORD` | Senha do admin inicial |
+| `PORT` | Server port (default: 3000) |
+| `DB_HOST` | PostgreSQL host |
+| `DB_NAME` | Database name |
+| `DB_USER` | Database user |
+| `DB_PASSWORD` | Database password |
+| `JWT_SECRET` | Secret key for JWT signing |
+| `ADMIN_DEFAULT_EMAIL` | Default admin email |
+| `ADMIN_DEFAULT_PASSWORD` | Default admin password |
 
-## Licença
+## License
 
 MIT
