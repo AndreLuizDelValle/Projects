@@ -1,0 +1,35 @@
+{
+  "name": "oficina-backend",
+  "version": "1.0.0",
+  "description": "Backend do sistema de oficina mecanica (Node.js, Express, Sequelize, PostgreSQL).",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "demo": "node scripts/demo-flow.js"
+  },
+  "keywords": [
+    "oficina",
+    "backend",
+    "express",
+    "sequelize",
+    "postgresql"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "*",
+    "cors": "*",
+    "dotenv": "*",
+    "express": "*",
+    "express-rate-limit": "*",
+    "helmet": "*",
+    "jsonwebtoken": "*",
+    "pg": "*",
+    "pg-hstore": "*",
+    "sequelize": "*"
+  },
+  "devDependencies": {
+    "nodemon": "*"
+  }
+}

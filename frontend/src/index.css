@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #0b1220;
+  background-image: linear-gradient(rgba(11, 18, 32, 0.72), rgba(11, 18, 32, 0.72)),
+    url("/bg-oficina.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: #e5e7eb;
+}
