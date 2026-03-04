@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Auto Repair Shop Management System
 
 A full-stack web application for managing auto repair shops, built with **Node.js**, **React**, and **PostgreSQL**. Manage clients, vehicles, service orders, parts inventory, and finances from a single dashboard.
@@ -107,3 +108,7 @@ Copy `.env.example` to `.env` and fill in your values:
 ## License
 
 MIT
+=======
+# Projects
+My Personal Projects
+>>>>>>> 47dee997cbff8564825657e93ec7eac9d83daac1
