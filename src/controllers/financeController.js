@@ -15,7 +15,7 @@ module.exports = {
       return res.json({ total: total || 0, from: from || null, to: to || null });
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: 'Erro ao gerar resumo financeiro.' });
+      return res.status(500).json({ message: 'Failed to generate finance summary.' });
     }
   },
 
@@ -37,7 +37,7 @@ module.exports = {
       return res.json(results);
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: 'Erro ao calcular faturamento diario.' });
+      return res.status(500).json({ message: 'Failed to calculate daily revenue.' });
     }
   },
 
@@ -48,7 +48,7 @@ module.exports = {
       return res.json(orders);
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: 'Erro ao filtrar ordens por pagamento.' });
+      return res.status(500).json({ message: 'Failed to filter orders by payment status.' });
     }
   },
 };

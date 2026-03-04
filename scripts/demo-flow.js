@@ -3,13 +3,20 @@ if (typeof fetch !== 'function') {
   process.exit(1);
 }
 
-const BASE_URL = 'http://localhost:3000/api';
+const BASE_URL = process.env.API_URL || 'http://localhost:3000/api';
+const DEMO_EMAIL = process.env.ADMIN_DEFAULT_EMAIL || 'admin@workshop.local';
+const DEMO_PASSWORD = process.env.ADMIN_DEFAULT_PASSWORD;
+
+if (!DEMO_PASSWORD) {
+  console.error('Set ADMIN_DEFAULT_PASSWORD in your .env before running this script.');
+  process.exit(1);
+}
 
 async function main() {
   const loginRes = await fetch(`${BASE_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'admin@oficina.local', password: '1311' }),
+    body: JSON.stringify({ email: DEMO_EMAIL, password: DEMO_PASSWORD }),
   });
   const login = await loginRes.json();
   if (!loginRes.ok) return console.error('Falha no login:', login);

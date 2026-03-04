@@ -16,10 +16,15 @@ module.exports = {
   async create(req, res) {
     const transaction = await Order.sequelize.transaction();
     try {
-      const { clientId, vehicleId, problemDescription, diagnosis, laborValue, parts } = req.body;
+      const clientId = req.body.clientId;
+      const vehicleId = req.body.vehicleId;
+      const problemDescription = req.body.problemDescription ?? req.body.descricao;
+      const diagnosis = req.body.diagnosis ?? req.body.diagnostico;
+      const laborValue = req.body.laborValue ?? req.body.maoDeObra ?? req.body.total ?? 0;
+      const parts = req.body.parts;
       if (!clientId || !vehicleId || !problemDescription) {
         await transaction.rollback();
-        return res.status(400).json({ message: 'clientId, vehicleId e descricao do problema sao obrigatorios.' });
+        return res.status(400).json({ message: 'clientId, vehicleId, and problemDescription are required.' });
       }
 
       const [client, vehicle] = await Promise.all([
@@ -28,11 +33,11 @@ module.exports = {
       ]);
       if (!client) {
         await transaction.rollback();
-        return res.status(404).json({ message: 'Cliente nao encontrado.' });
+        return res.status(404).json({ message: 'Client not found.' });
       }
       if (!vehicle) {
         await transaction.rollback();
-        return res.status(404).json({ message: 'Veiculo nao encontrado.' });
+        return res.status(404).json({ message: 'Vehicle not found.' });
       }
 
       const order = await Order.create(
@@ -42,11 +47,12 @@ module.exports = {
 
       if (Array.isArray(parts)) {
         for (const item of parts) {
-          const { partId, quantity } = item;
+          const partId = item.partId ?? item.pecaId;
+          const quantity = item.quantity ?? item.quantidade;
           if (!partId || !quantity || quantity <= 0) continue;
           const part = await Part.findByPk(partId, { transaction });
           if (!part) continue;
-          if (part.quantity < quantity) throw new Error(`Estoque insuficiente para peca ${part.name}.`);
+          if (part.quantity < quantity) throw new Error(`Insufficient stock for part ${part.name}.`);
 
           await OrderPart.create(
             { orderId: order.id, partId, quantity, unitPrice: part.price },
@@ -59,19 +65,34 @@ module.exports = {
 
       await recalculateOrderTotal(order.id, transaction);
       await OrderStatusHistory.create(
-        { orderId: order.id, userId: req.user?.id || null, status: 'em_analise', note: 'Ordem criada.' },
+        { orderId: order.id, userId: req.user?.id || null, status: 'em_analise', note: 'Order created.' },
         { transaction }
       );
 
       await transaction.commit();
       const created = await Order.findByPk(order.id, {
-        include: [{ model: Client, as: 'client' }, { model: Vehicle, as: 'vehicle' }, { model: Part, as: 'parts' }],
+        include: [
+          { model: Client, as: 'client' },
+          { model: Vehicle, as: 'vehicle' },
+          { model: Part, as: 'parts' },
+          { model: OrderStatusHistory, as: 'statusHistory' },
+        ],
       });
-      return res.status(201).json(created);
+
+      const json = created.toJSON();
+      if (Array.isArray(parts)) {
+        json.parts = parts
+          .map((x) => ({
+            partId: x.partId ?? x.pecaId,
+            quantity: x.quantity ?? x.quantidade,
+          }))
+          .filter((x) => x.partId && x.quantity);
+      }
+      return res.status(201).json(json);
     } catch (error) {
       await transaction.rollback();
       console.error(error);
-      return res.status(500).json({ message: 'Erro ao criar ordem.', error: error.message });
+      return res.status(500).json({ message: 'Failed to create order.', error: error.message });
     }
   },
 
@@ -81,7 +102,7 @@ module.exports = {
       const order = await Order.findByPk(req.params.id, { transaction });
       if (!order) {
         await transaction.rollback();
-        return res.status(404).json({ message: 'Ordem nao encontrada.' });
+        return res.status(404).json({ message: 'Order not found.' });
       }
 
       const { problemDescription, diagnosis, laborValue, status, paid, paymentDate } = req.body;
@@ -94,7 +115,7 @@ module.exports = {
       if (status !== undefined) {
         if (!VALID_STATUSES.includes(status)) {
           await transaction.rollback();
-          return res.status(400).json({ message: 'Status invalido.' });
+          return res.status(400).json({ message: 'Invalid status.' });
         }
         order.status = status;
       }
@@ -108,7 +129,7 @@ module.exports = {
             orderId: order.id,
             userId: req.user?.id || null,
             status,
-            note: `Status alterado de ${previous} para ${status}.`,
+            note: `Status changed from ${previous} to ${status}.`,
           },
           { transaction }
         );
@@ -122,7 +143,7 @@ module.exports = {
     } catch (error) {
       await transaction.rollback();
       console.error(error);
-      return res.status(500).json({ message: 'Erro ao editar ordem.', error: error.message });
+      return res.status(500).json({ message: 'Failed to update order.', error: error.message });
     }
   },
 
@@ -132,7 +153,7 @@ module.exports = {
       const order = await Order.findByPk(req.params.id, { transaction });
       if (!order) {
         await transaction.rollback();
-        return res.status(404).json({ message: 'Ordem nao encontrada.' });
+        return res.status(404).json({ message: 'Order not found.' });
       }
       await OrderPart.destroy({ where: { orderId: order.id }, transaction });
       await OrderStatusHistory.destroy({ where: { orderId: order.id }, transaction });
@@ -142,7 +163,7 @@ module.exports = {
     } catch (error) {
       await transaction.rollback();
       console.error(error);
-      return res.status(500).json({ message: 'Erro ao deletar ordem.' });
+      return res.status(500).json({ message: 'Failed to delete order.' });
     }
   },
 
@@ -160,7 +181,7 @@ module.exports = {
       return res.json(orders);
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: 'Erro ao listar ordens.' });
+      return res.status(500).json({ message: 'Failed to list orders.' });
     }
   },
 
@@ -174,11 +195,11 @@ module.exports = {
           { model: OrderStatusHistory, as: 'statusHistory' },
         ],
       });
-      if (!order) return res.status(404).json({ message: 'Ordem nao encontrada.' });
+      if (!order) return res.status(404).json({ message: 'Order not found.' });
       return res.json(order);
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: 'Erro ao buscar ordem.' });
+      return res.status(500).json({ message: 'Failed to fetch order.' });
     }
   },
 };

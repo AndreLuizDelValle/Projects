@@ -21,11 +21,11 @@ type Order = {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  em_analise: 'Em análise',
-  aguardando_peca: 'Aguardando peça',
-  em_reparo: 'Em reparo',
-  finalizado: 'Finalizado',
-  entregue: 'Entregue',
+  em_analise: 'Under review',
+  aguardando_peca: 'Waiting for part',
+  em_reparo: 'In repair',
+  finalizado: 'Completed',
+  entregue: 'Delivered',
 };
 
 const STATUS_COLORS: Record<string, string> = {
@@ -38,7 +38,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 function formatDate(d?: string) {
   if (!d) return '—';
-  return new Date(d).toLocaleDateString('pt-BR');
+  return new Date(d).toLocaleDateString('en-US');
 }
 
 function formatMoney(v: string | number | undefined) {
@@ -63,8 +63,8 @@ function printOrder(order: Order) {
   const labor = Number(order.laborValue || 0);
   const total = Number(order.totalValue || 0);
 
-  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
-  <title>OS #${order.id}</title>
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+  <title>Service Order #${order.id}</title>
   <style>
     body { font-family: Arial, sans-serif; font-size: 13px; color: #111; margin: 0; padding: 20px; }
     .header { text-align: center; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 16px; }
@@ -87,51 +87,51 @@ function printOrder(order: Order) {
     .assinatura { text-align: center; border-top: 1px solid #111; padding-top: 6px; width: 200px; font-size: 11px; }
   </style></head><body>
   <div class="header">
-    <h1>Oficina Mecânica</h1>
-    <p>Sistema de Gestão de Ordens de Serviço</p>
+    <h1>Mechanical Workshop</h1>
+    <p>Service Order Management System</p>
   </div>
   <div class="os-title">
-    <strong>ORDEM DE SERVIÇO #${order.id}</strong>
-    <span>Data de abertura: ${formatDate(order.createdAt)}</span>
+    <strong>SERVICE ORDER #${order.id}</strong>
+    <span>Opened on: ${formatDate(order.createdAt)}</span>
   </div>
   <div class="section">
     <div class="box">
-      <h3>Cliente</h3>
+      <h3>Client</h3>
       <p><strong>${order.client?.name || '—'}</strong></p>
-      <p>Tel: ${order.client?.phone || '—'}</p>
-      <p>CPF/CNPJ: ${order.client?.document || '—'}</p>
+      <p>Phone: ${order.client?.phone || '—'}</p>
+      <p>Tax ID: ${order.client?.document || '—'}</p>
     </div>
     <div class="box">
-      <h3>Veículo</h3>
-      <p><strong>Placa: ${order.vehicle?.plate || '—'}</strong></p>
+      <h3>Vehicle</h3>
+      <p><strong>Plate: ${order.vehicle?.plate || '—'}</strong></p>
       <p>${order.vehicle?.brand || ''} ${order.vehicle?.model || ''}</p>
-      <p>Ano: ${order.vehicle?.year || '—'}</p>
+      <p>Year: ${order.vehicle?.year || '—'}</p>
     </div>
   </div>
   <div class="desc-box">
-    <h3>Problema relatado</h3>
+    <h3>Reported issue</h3>
     <p>${order.problemDescription}</p>
   </div>
-  ${order.diagnosis ? `<div class="desc-box"><h3>Diagnóstico / Serviço realizado</h3><p>${order.diagnosis}</p></div>` : ''}
+  ${order.diagnosis ? `<div class="desc-box"><h3>Diagnosis / Service performed</h3><p>${order.diagnosis}</p></div>` : ''}
   <table>
     <thead><tr>
-      <th>Peça / Material</th>
-      <th style="text-align:center">Qtd</th>
-      <th style="text-align:right">Valor Unit.</th>
+      <th>Part / Material</th>
+      <th style="text-align:center">Qty</th>
+      <th style="text-align:right">Unit Price</th>
       <th style="text-align:right">Subtotal</th>
     </tr></thead>
     <tbody>
-      ${partsRows || '<tr><td colspan="4" style="padding:8px;color:#9ca3af;text-align:center">Nenhuma peça registrada</td></tr>'}
+      ${partsRows || '<tr><td colspan="4" style="padding:8px;color:#9ca3af;text-align:center">No parts registered</td></tr>'}
     </tbody>
   </table>
   <div class="totals">
-    ${labor > 0 ? `<p>Mão de obra: R$ ${labor.toFixed(2)}</p>` : ''}
+    ${labor > 0 ? `<p>Labor: R$ ${labor.toFixed(2)}</p>` : ''}
     <p class="grand">TOTAL: R$ ${total.toFixed(2)}</p>
-    <p style="font-size:12px;color:#6b7280">Status: ${STATUS_LABELS[order.status] || order.status} | Pago: ${order.paid ? `Sim (${formatDate(order.paymentDate)})` : 'Não'}</p>
+    <p style="font-size:12px;color:#6b7280">Status: ${STATUS_LABELS[order.status] || order.status} | Paid: ${order.paid ? `Yes (${formatDate(order.paymentDate)})` : 'No'}</p>
   </div>
   <div class="footer">
-    <div class="assinatura">Assinatura do cliente</div>
-    <div class="assinatura">Assinatura do responsável</div>
+    <div class="assinatura">Client signature</div>
+    <div class="assinatura">Technician signature</div>
   </div>
   <script>window.onload=()=>{window.print();}</script>
   </body></html>`;
@@ -217,7 +217,7 @@ export function OrdersPage() {
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
     if (fClientId === '' || fVehicleId === '' || !fProblem.trim()) {
-      setError('Cliente, veículo e descrição do problema são obrigatórios.');
+      setError('Client, vehicle, and problem description are required.');
       return;
     }
     setSubmitting(true);
@@ -235,7 +235,7 @@ export function OrdersPage() {
       setShowForm(false);
       await loadOrders();
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Erro ao criar ordem.');
+      setError(err?.response?.data?.message || 'Failed to create order.');
     } finally {
       setSubmitting(false);
     }
@@ -269,7 +269,7 @@ export function OrdersPage() {
   }
 
   async function removeOrder(id: number) {
-    if (!window.confirm('Deseja deletar esta ordem de serviço?')) return;
+    if (!window.confirm('Do you want to delete this service order?')) return;
     await api.delete(`/orders/${id}`);
     await loadOrders();
   }
@@ -289,80 +289,80 @@ export function OrdersPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-white">Ordens de Serviço</h2>
+        <h2 className="text-xl font-semibold text-white">Service Orders</h2>
         <button
           onClick={() => { setShowForm((v) => !v); resetForm(); }}
           className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
         >
-          {showForm ? 'Cancelar' : '+ Nova OS'}
+          {showForm ? 'Cancel' : '+ New Service Order'}
         </button>
       </div>
 
-      {/* Formulário de nova OS */}
+      {/* New service order form */}
       {showForm && (
         <form onSubmit={submitOrder} className="rounded-xl border border-white/10 bg-white/5 p-5 space-y-4">
-          <h3 className="font-semibold text-white">Nova Ordem de Serviço</h3>
+          <h3 className="font-semibold text-white">New Service Order</h3>
           {error && (
             <div className="rounded border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</div>
           )}
           <div className="grid gap-3 md:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs text-gray-400">Cliente *</label>
+              <label className="mb-1 block text-xs text-gray-400">Client *</label>
               <select
                 value={fClientId}
                 onChange={(e) => setFClientId(e.target.value ? Number(e.target.value) : '')}
                 className="w-full rounded border border-white/10 bg-black/20 px-3 py-2 text-white"
               >
-                <option value="">Selecione o cliente...</option>
+                <option value="">Select a client...</option>
                 {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs text-gray-400">Veículo *</label>
+              <label className="mb-1 block text-xs text-gray-400">Vehicle *</label>
               <select
                 value={fVehicleId}
                 onChange={(e) => setFVehicleId(e.target.value ? Number(e.target.value) : '')}
                 disabled={fClientId === ''}
                 className="w-full rounded border border-white/10 bg-black/20 px-3 py-2 text-white disabled:opacity-40"
               >
-                <option value="">Selecione o veículo...</option>
+                <option value="">Select a vehicle...</option>
                 {fVehicles.map((v) => <option key={v.id} value={v.id}>{v.plate} — {v.brand} {v.model}</option>)}
               </select>
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs text-gray-400">Descrição do problema *</label>
+            <label className="mb-1 block text-xs text-gray-400">Problem description *</label>
             <textarea
               value={fProblem}
               onChange={(e) => setFProblem(e.target.value)}
               rows={2}
-              placeholder="Descreva o problema relatado pelo cliente..."
+              placeholder="Describe the issue reported by the client..."
               className="w-full rounded border border-white/10 bg-black/20 px-3 py-2 text-white"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-gray-400">Diagnóstico / Serviço realizado</label>
+            <label className="mb-1 block text-xs text-gray-400">Diagnosis / Service performed</label>
             <textarea
               value={fDiagnosis}
               onChange={(e) => setFDiagnosis(e.target.value)}
               rows={2}
-              placeholder="Opcional..."
+              placeholder="Optional..."
               className="w-full rounded border border-white/10 bg-black/20 px-3 py-2 text-white"
             />
           </div>
 
-          {/* Peças */}
+          {/* Parts */}
           <div>
-            <label className="mb-1 block text-xs text-gray-400">Peças utilizadas</label>
+            <label className="mb-1 block text-xs text-gray-400">Used parts</label>
             <div className="flex gap-2">
               <select
                 value={fPartId}
                 onChange={(e) => setFPartId(e.target.value ? Number(e.target.value) : '')}
                 className="flex-1 rounded border border-white/10 bg-black/20 px-3 py-2 text-white"
               >
-                <option value="">Selecionar peça...</option>
+                <option value="">Select part...</option>
                 {parts.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name} (estoque: {p.quantity}) — R$ {Number(p.price).toFixed(2)}</option>
+                  <option key={p.id} value={p.id}>{p.name} (stock: {p.quantity}) — R$ {Number(p.price).toFixed(2)}</option>
                 ))}
               </select>
               <input
@@ -371,14 +371,14 @@ export function OrdersPage() {
                 value={fPartQty}
                 onChange={(e) => setFPartQty(e.target.value)}
                 className="w-20 rounded border border-white/10 bg-black/20 px-3 py-2 text-white"
-                placeholder="Qtd"
+                placeholder="Qty"
               />
               <button
                 type="button"
                 onClick={addPartToForm}
                 className="rounded bg-white/10 px-3 py-2 text-white hover:bg-white/20"
               >
-                Adicionar
+                Add
               </button>
             </div>
             {fSelectedParts.length > 0 && (
@@ -395,7 +395,7 @@ export function OrdersPage() {
 
           <div className="flex items-end gap-4">
             <div className="w-48">
-              <label className="mb-1 block text-xs text-gray-400">Mão de obra (R$)</label>
+              <label className="mb-1 block text-xs text-gray-400">Labor (R$)</label>
               <input
                 type="number"
                 min="0"
@@ -406,25 +406,25 @@ export function OrdersPage() {
               />
             </div>
             <div className="text-sm text-gray-300">
-              Total estimado: <span className="text-lg font-semibold text-white">R$ {formTotal.toFixed(2)}</span>
+              Estimated total: <span className="text-lg font-semibold text-white">R$ {formTotal.toFixed(2)}</span>
             </div>
             <button
               type="submit"
               disabled={submitting}
               className="ml-auto rounded bg-green-600 px-6 py-2 font-semibold text-white hover:bg-green-700 disabled:opacity-50"
             >
-              {submitting ? 'Salvando...' : 'Abrir OS'}
+              {submitting ? 'Saving...' : 'Create service order'}
             </button>
           </div>
         </form>
       )}
 
-      {/* Filtros */}
+      {/* Filters */}
       <div className="flex gap-3">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar por cliente, placa ou nº da OS..."
+          placeholder="Search by client, plate, or service order #..."
           className="flex-1 rounded border border-white/10 bg-black/20 px-3 py-2 text-sm text-white"
         />
         <select
@@ -432,29 +432,29 @@ export function OrdersPage() {
           onChange={(e) => setFilterStatus(e.target.value)}
           className="rounded border border-white/10 bg-black/20 px-3 py-2 text-sm text-white"
         >
-          <option value="">Todos os status</option>
+          <option value="">All statuses</option>
           {Object.entries(STATUS_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </div>
 
-      {/* Lista de ordens */}
+      {/* Orders list */}
       <div className="rounded-xl border border-white/10 bg-white/5 overflow-hidden">
         <table className="min-w-full text-sm text-gray-200">
           <thead className="border-b border-white/10 bg-black/20 text-xs text-gray-400">
             <tr>
               <th className="px-4 py-3 text-left">OS</th>
-              <th className="px-4 py-3 text-left">Cliente</th>
-              <th className="px-4 py-3 text-left">Veículo</th>
+              <th className="px-4 py-3 text-left">Client</th>
+              <th className="px-4 py-3 text-left">Vehicle</th>
               <th className="px-4 py-3 text-left">Status</th>
               <th className="px-4 py-3 text-left">Total</th>
-              <th className="px-4 py-3 text-left">Pago</th>
-              <th className="px-4 py-3 text-left">Data</th>
-              <th className="px-4 py-3 text-left">Ações</th>
+              <th className="px-4 py-3 text-left">Paid</th>
+              <th className="px-4 py-3 text-left">Date</th>
+              <th className="px-4 py-3 text-left">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 && (
-              <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">Nenhuma ordem encontrada.</td></tr>
+              <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No orders found.</td></tr>
             )}
             {filtered.map((o) => (
               <tr key={o.id} className="border-t border-white/5 hover:bg-white/5">
@@ -486,7 +486,7 @@ export function OrdersPage() {
                       onClick={() => openDetail(o)}
                       className="rounded bg-blue-600/30 px-2 py-1 text-xs text-blue-300 hover:bg-blue-600/50"
                     >
-                      Ver
+                      View
                     </button>
                     <button
                       onClick={() => removeOrder(o.id)}
@@ -502,7 +502,7 @@ export function OrdersPage() {
         </table>
       </div>
 
-      {/* Modal de detalhes */}
+      {/* Details modal */}
       {detailOrder && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
@@ -510,56 +510,56 @@ export function OrdersPage() {
         >
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-white/10 bg-[#0a0f1c] p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-white">Ordem de Serviço #{detailOrder.id}</h3>
+              <h3 className="text-lg font-semibold text-white">Service Order #{detailOrder.id}</h3>
               <div className="flex gap-2">
                 <button
                   onClick={() => printOrder(detailOrder)}
                   className="rounded bg-green-600 px-3 py-1.5 text-sm text-white hover:bg-green-700"
                 >
-                  Imprimir OS
+                  Print
                 </button>
                 <button
                   onClick={() => setDetailOrder(null)}
                   className="rounded bg-white/10 px-3 py-1.5 text-sm text-white hover:bg-white/20"
                 >
-                  Fechar
+                  Close
                 </button>
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-                <div className="mb-1 text-xs font-semibold uppercase text-gray-400">Cliente</div>
+                <div className="mb-1 text-xs font-semibold uppercase text-gray-400">Client</div>
                 <div className="text-white">{detailOrder.client?.name || '—'}</div>
-                <div className="text-sm text-gray-400">{detailOrder.client?.phone || 'Sem telefone'}</div>
-                <div className="text-sm text-gray-400">{detailOrder.client?.document || 'Sem documento'}</div>
+                <div className="text-sm text-gray-400">{detailOrder.client?.phone || 'No phone'}</div>
+                <div className="text-sm text-gray-400">{detailOrder.client?.document || 'No document'}</div>
               </div>
               <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-                <div className="mb-1 text-xs font-semibold uppercase text-gray-400">Veículo</div>
+                <div className="mb-1 text-xs font-semibold uppercase text-gray-400">Vehicle</div>
                 <div className="font-mono text-white">{detailOrder.vehicle?.plate || '—'}</div>
                 <div className="text-sm text-gray-400">{detailOrder.vehicle?.brand} {detailOrder.vehicle?.model} {detailOrder.vehicle?.year}</div>
               </div>
             </div>
 
             <div className="mt-4 rounded-lg border border-white/10 bg-white/5 p-3">
-              <div className="mb-1 text-xs font-semibold uppercase text-gray-400">Problema relatado</div>
+              <div className="mb-1 text-xs font-semibold uppercase text-gray-400">Reported issue</div>
               <div className="text-sm text-gray-200">{detailOrder.problemDescription}</div>
             </div>
             {detailOrder.diagnosis && (
               <div className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3">
-                <div className="mb-1 text-xs font-semibold uppercase text-gray-400">Diagnóstico / Serviço</div>
+                <div className="mb-1 text-xs font-semibold uppercase text-gray-400">Diagnosis / Service</div>
                 <div className="text-sm text-gray-200">{detailOrder.diagnosis}</div>
               </div>
             )}
 
             {(detailOrder.parts || []).length > 0 && (
               <div className="mt-4">
-                <div className="mb-2 text-xs font-semibold uppercase text-gray-400">Peças utilizadas</div>
+                <div className="mb-2 text-xs font-semibold uppercase text-gray-400">Used parts</div>
                 <table className="w-full text-sm">
                   <thead className="text-xs text-gray-400">
                     <tr>
-                      <th className="py-1 text-left">Peça</th>
-                      <th className="py-1 text-center">Qtd</th>
+                      <th className="py-1 text-left">Part</th>
+                      <th className="py-1 text-center">Qty</th>
                       <th className="py-1 text-right">Unit.</th>
                       <th className="py-1 text-right">Subtotal</th>
                     </tr>
@@ -584,12 +584,12 @@ export function OrdersPage() {
 
             <div className="mt-4 border-t border-white/10 pt-4 text-right">
               {Number(detailOrder.laborValue) > 0 && (
-                <div className="text-sm text-gray-400">Mão de obra: {formatMoney(detailOrder.laborValue)}</div>
+                <div className="text-sm text-gray-400">Labor: {formatMoney(detailOrder.laborValue)}</div>
               )}
               <div className="text-xl font-bold text-white">Total: {formatMoney(detailOrder.totalValue)}</div>
               <div className="mt-1 text-sm text-gray-400">
                 Status: <span className={`rounded px-2 py-0.5 text-xs ${STATUS_COLORS[detailOrder.status]}`}>{STATUS_LABELS[detailOrder.status]}</span>
-                {' | '}Pago: {detailOrder.paid ? `Sim (${formatDate(detailOrder.paymentDate)})` : 'Não'}
+                {' | '}Paid: {detailOrder.paid ? `Yes (${formatDate(detailOrder.paymentDate)})` : 'No'}
               </div>
             </div>
           </div>

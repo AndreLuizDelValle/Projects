@@ -26,7 +26,7 @@ export function FinancePage() {
       setTotal(Number(s.data?.total || 0));
       setDaily(Array.isArray(d.data) ? d.data : []);
     } catch {
-      // silencioso
+      // silent fail
     } finally {
       setLoading(false);
     }
@@ -45,12 +45,12 @@ export function FinancePage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-white">Financeiro</h2>
+      <h2 className="text-xl font-semibold text-white">Finance</h2>
 
-      {/* Filtro de período */}
+      {/* Date range filter */}
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
         <div>
-          <label className="mb-1 block text-xs text-gray-400">De</label>
+          <label className="mb-1 block text-xs text-gray-400">From</label>
           <input
             type="date"
             value={from}
@@ -59,7 +59,7 @@ export function FinancePage() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs text-gray-400">Até</label>
+          <label className="mb-1 block text-xs text-gray-400">To</label>
           <input
             type="date"
             value={to}
@@ -72,7 +72,7 @@ export function FinancePage() {
           disabled={loading}
           className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
         >
-          {loading ? 'Carregando...' : 'Filtrar'}
+          {loading ? 'Loading...' : 'Filter'}
         </button>
         <button
           onClick={() => {
@@ -81,13 +81,13 @@ export function FinancePage() {
           }}
           className="rounded bg-white/10 px-4 py-2 text-sm text-white hover:bg-white/20"
         >
-          Mês atual
+          Current month
         </button>
       </div>
 
-      {/* Total do período */}
+      {/* Date range total */}
       <div className="rounded-xl border border-white/10 bg-white/5 p-6">
-        <div className="text-sm text-gray-400">Total recebido no período</div>
+        <div className="text-sm text-gray-400">Total received in range</div>
         <div className="mt-1 text-3xl font-bold text-green-400">
           R$ {total.toFixed(2).replace('.', ',')}
         </div>
@@ -96,11 +96,11 @@ export function FinancePage() {
         </div>
       </div>
 
-      {/* Faturamento diário */}
+      {/* Daily revenue */}
       <div className="rounded-xl border border-white/10 bg-white/5 p-5">
-        <h3 className="mb-4 text-sm font-semibold uppercase text-gray-400">Faturamento por dia</h3>
+        <h3 className="mb-4 text-sm font-semibold uppercase text-gray-400">Revenue by day</h3>
         {daily.length === 0 ? (
-          <div className="py-8 text-center text-gray-500">Sem dados para o período selecionado.</div>
+          <div className="py-8 text-center text-gray-500">No data for selected range.</div>
         ) : (
           <div className="space-y-2">
             {daily.map((x, i) => {

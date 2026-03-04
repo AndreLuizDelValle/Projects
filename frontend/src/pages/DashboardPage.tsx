@@ -14,11 +14,11 @@ type Order = {
 type Part = { id: number; name: string; quantity: number; minQuantity: number };
 
 const STATUS_LABELS: Record<string, string> = {
-  em_analise: 'Em análise',
-  aguardando_peca: 'Aguardando peça',
-  em_reparo: 'Em reparo',
-  finalizado: 'Finalizado',
-  entregue: 'Entregue',
+  em_analise: 'Under review',
+  aguardando_peca: 'Waiting for part',
+  em_reparo: 'In repair',
+  finalizado: 'Completed',
+  entregue: 'Delivered',
 };
 
 const STATUS_COLORS: Record<string, string> = {
@@ -35,7 +35,7 @@ function formatMoney(v: string | number | undefined) {
 
 function formatDate(d?: string) {
   if (!d) return '—';
-  return new Date(d).toLocaleDateString('pt-BR');
+  return new Date(d).toLocaleDateString('en-US');
 }
 
 function StatCard({ title, value, subtitle, color }: { title: string; value: string | number; subtitle?: string; color?: string }) {
@@ -82,60 +82,60 @@ export function DashboardPage() {
     <div className="space-y-6">
       <h2 className="text-xl font-semibold text-white">Dashboard</h2>
 
-      {/* Alertas */}
+      {/* Alerts */}
       {lowStockParts.length > 0 && (
         <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
-          <div className="text-sm font-semibold text-red-300">Alerta de estoque baixo</div>
+          <div className="text-sm font-semibold text-red-300">Low stock alert</div>
           <div className="mt-1 text-xs text-red-400">
             {lowStockParts.map((p) => `${p.name} (${p.quantity}/${p.minQuantity})`).join(' • ')}
           </div>
         </div>
       )}
 
-      {/* Cards de resumo */}
+      {/* Summary cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          title="Ordens em aberto"
+          title="Open service orders"
           value={openOrders.length}
-          subtitle="não entregues"
+          subtitle="not delivered"
           color={openOrders.length > 0 ? 'text-yellow-300' : 'text-white'}
         />
         <StatCard
-          title="Faturamento do mês"
+          title="Current month revenue"
           value={formatMoney(monthRevenue)}
-          subtitle="ordens pagas no mês atual"
+          subtitle="paid orders in this month"
           color="text-green-400"
         />
         <StatCard
-          title="Clientes cadastrados"
+          title="Registered clients"
           value={clientCount}
         />
         <StatCard
-          title="Peças com estoque baixo"
+          title="Low stock parts"
           value={lowStockParts.length}
-          subtitle={lowStockParts.length > 0 ? 'reposição necessária' : 'estoque OK'}
+          subtitle={lowStockParts.length > 0 ? 'restock required' : 'stock is healthy'}
           color={lowStockParts.length > 0 ? 'text-red-400' : 'text-white'}
         />
       </div>
 
-      {/* Últimas ordens */}
+      {/* Latest orders */}
       <div>
-        <h3 className="mb-3 text-sm font-semibold uppercase text-gray-400">Últimas ordens de serviço</h3>
+        <h3 className="mb-3 text-sm font-semibold uppercase text-gray-400">Latest service orders</h3>
         <div className="rounded-xl border border-white/10 bg-white/5 overflow-hidden">
           <table className="min-w-full text-sm text-gray-200">
             <thead className="border-b border-white/10 bg-black/20 text-xs text-gray-400">
               <tr>
                 <th className="px-4 py-3 text-left">OS</th>
-                <th className="px-4 py-3 text-left">Cliente</th>
-                <th className="px-4 py-3 text-left">Veículo</th>
+                <th className="px-4 py-3 text-left">Client</th>
+                <th className="px-4 py-3 text-left">Vehicle</th>
                 <th className="px-4 py-3 text-left">Status</th>
                 <th className="px-4 py-3 text-left">Total</th>
-                <th className="px-4 py-3 text-left">Data</th>
+                <th className="px-4 py-3 text-left">Date</th>
               </tr>
             </thead>
             <tbody>
               {recentOrders.length === 0 && (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">Nenhuma ordem registrada.</td></tr>
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">No orders recorded yet.</td></tr>
               )}
               {recentOrders.map((o) => (
                 <tr key={o.id} className="border-t border-white/5">

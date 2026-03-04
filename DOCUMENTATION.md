@@ -299,7 +299,7 @@ The total is automatically recalculated whenever the order is created or updated
 | `JWT_SECRET` | — | Secret key for signing tokens |
 | `JWT_EXPIRES_IN` | `1d` | Token expiration time |
 | `CORS_ORIGIN` | `http://localhost:5173` | Allowed origin(s) |
-| `ADMIN_DEFAULT_EMAIL` | `admin@oficina.local` | Default admin email |
+| `ADMIN_DEFAULT_EMAIL` | `admin@workshop.local` | Default admin email |
 | `ADMIN_DEFAULT_PASSWORD` | — | Default admin password |
 | `ADMIN_RESET` | `false` | If `true`, resets the admin password on next startup |
 

@@ -35,7 +35,7 @@ export function ClientsPage() {
       setDocument('');
       await load();
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Erro ao criar cliente.');
+      setError(err?.response?.data?.message || 'Failed to create client.');
     }
   }
 
@@ -65,19 +65,19 @@ export function ClientsPage() {
       cancelEdit();
       await load();
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Erro ao editar cliente.');
+      setError(err?.response?.data?.message || 'Failed to update client.');
     }
   }
 
   async function removeClient(id: number) {
-    if (!window.confirm('Deseja deletar este cliente?')) return;
+    if (!window.confirm('Do you want to delete this client?')) return;
     setError('');
     try {
       await api.delete(`/clients/${id}`);
       if (editingId === id) cancelEdit();
       await load();
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Erro ao deletar cliente.');
+      setError(err?.response?.data?.message || 'Failed to delete client.');
     }
   }
 
@@ -88,7 +88,7 @@ export function ClientsPage() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-white">Clientes</h2>
+      <h2 className="text-xl font-semibold text-white">Clients</h2>
       {error ? (
         <div className="rounded border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
           {error}
@@ -97,18 +97,18 @@ export function ClientsPage() {
       <input
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        placeholder="Buscar por nome, telefone ou CPF/CNPJ..."
+        placeholder="Search by name, phone, or tax ID..."
         className="w-full rounded border border-white/10 bg-black/20 px-3 py-2 text-sm text-white"
       />
       <form onSubmit={createClient} className="grid gap-2 md:grid-cols-4">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Telefone" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
-        <input value={document} onChange={(e) => setDocument(e.target.value)} placeholder="CPF/CNPJ" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
-        <button className="rounded bg-blue-600 px-3 py-2 text-white">Criar</button>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
+        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
+        <input value={document} onChange={(e) => setDocument(e.target.value)} placeholder="Tax ID" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
+        <button className="rounded bg-blue-600 px-3 py-2 text-white">Create</button>
       </form>
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
         <ul className="space-y-2 text-sm text-gray-200">
-          {filtered.length === 0 && <li className="py-4 text-center text-gray-500">Nenhum cliente encontrado.</li>}
+          {filtered.length === 0 && <li className="py-4 text-center text-gray-500">No clients found.</li>}
           {filtered.map((c) => (
             <li key={c.id} className="rounded border border-white/10 bg-black/20 p-3">
               {editingId === c.id ? (
@@ -132,32 +132,32 @@ export function ClientsPage() {
                     onClick={() => saveEdit(c.id)}
                     className="rounded bg-green-600 px-2 py-1 text-white"
                   >
-                    Salvar
+                    Save
                   </button>
                   <button
                     onClick={cancelEdit}
                     className="rounded bg-white/10 px-2 py-1 text-white"
                   >
-                    Cancelar
+                    Cancel
                   </button>
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    {c.name} — {c.phone || 'sem telefone'} — {c.document || 'sem documento'}
+                    {c.name} — {c.phone || 'no phone'} — {c.document || 'no document'}
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => startEdit(c)}
                       className="rounded bg-yellow-600 px-2 py-1 text-xs text-white"
                     >
-                      Editar
+                      Edit
                     </button>
                     <button
                       onClick={() => removeClient(c.id)}
                       className="rounded bg-red-600 px-2 py-1 text-xs text-white"
                     >
-                      Deletar
+                      Delete
                     </button>
                   </div>
                 </div>

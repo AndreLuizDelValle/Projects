@@ -46,7 +46,7 @@ export function VehiclesPage() {
       const res = await api.get(`/clients/${clientId}/vehicles`);
       setVehicles(res.data || []);
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Erro ao criar veículo.');
+      setError(err?.response?.data?.message || 'Failed to create vehicle.');
     }
   }
 
@@ -81,12 +81,12 @@ export function VehiclesPage() {
         setVehicles(res.data || []);
       }
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Erro ao editar veículo.');
+      setError(err?.response?.data?.message || 'Failed to update vehicle.');
     }
   }
 
   async function removeVehicle(id: number) {
-    if (!window.confirm('Deseja deletar este veículo?')) return;
+    if (!window.confirm('Do you want to delete this vehicle?')) return;
     setError('');
     try {
       await api.delete(`/vehicles/${id}`);
@@ -96,7 +96,7 @@ export function VehiclesPage() {
         setVehicles(res.data || []);
       }
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Erro ao deletar veículo.');
+      setError(err?.response?.data?.message || 'Failed to delete vehicle.');
     }
   }
 
@@ -107,7 +107,7 @@ export function VehiclesPage() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-white">Veículos</h2>
+      <h2 className="text-xl font-semibold text-white">Vehicles</h2>
       {error ? (
         <div className="rounded border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
           {error}
@@ -115,28 +115,28 @@ export function VehiclesPage() {
       ) : null}
       <div className="flex gap-3">
         <select value={clientId} onChange={(e) => { setClientId(e.target.value ? Number(e.target.value) : ''); setSearch(''); }} className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white">
-          <option value="">Selecione cliente...</option>
+          <option value="">Select client...</option>
           {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         {clientId !== '' && (
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por placa, modelo ou marca..."
+            placeholder="Search by plate, model, or brand..."
             className="flex-1 rounded border border-white/10 bg-black/20 px-3 py-2 text-sm text-white"
           />
         )}
       </div>
       <form onSubmit={createVehicle} className="grid gap-2 md:grid-cols-5">
-        <input value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="Placa" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
-        <input value={model} onChange={(e) => setModel(e.target.value)} placeholder="Modelo" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
-        <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Marca" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
-        <input value={year} onChange={(e) => setYear(e.target.value)} placeholder="Ano" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
-        <button className="rounded bg-blue-600 px-3 py-2 text-white">Criar</button>
+        <input value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="Plate" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
+        <input value={model} onChange={(e) => setModel(e.target.value)} placeholder="Model" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
+        <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Brand" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
+        <input value={year} onChange={(e) => setYear(e.target.value)} placeholder="Year" className="rounded border border-white/10 bg-black/20 px-3 py-2 text-white" />
+        <button className="rounded bg-blue-600 px-3 py-2 text-white">Create</button>
       </form>
       <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-gray-200">
         {clientId !== '' && filteredVehicles.length === 0 && (
-          <div className="py-4 text-center text-gray-500">Nenhum veículo encontrado.</div>
+          <div className="py-4 text-center text-gray-500">No vehicles found.</div>
         )}
         {filteredVehicles.map((v) => (
           <div key={v.id} className="mb-2 rounded border border-white/10 bg-black/20 p-3">
@@ -147,10 +147,10 @@ export function VehiclesPage() {
                 <input value={editBrand} onChange={(e) => setEditBrand(e.target.value)} className="rounded border border-white/10 bg-black/30 px-2 py-1 text-white" />
                 <input value={editYear} onChange={(e) => setEditYear(e.target.value)} className="rounded border border-white/10 bg-black/30 px-2 py-1 text-white" />
                 <button onClick={() => saveEdit(v.id)} className="rounded bg-green-600 px-2 py-1 text-white">
-                  Salvar
+                  Save
                 </button>
                 <button onClick={cancelEdit} className="rounded bg-white/10 px-2 py-1 text-white">
-                  Cancelar
+                  Cancel
                 </button>
               </div>
             ) : (
@@ -158,10 +158,10 @@ export function VehiclesPage() {
                 <div>{v.plate} — {v.model} ({v.brand}) {v.year ? `- ${v.year}` : ''}</div>
                 <div className="flex gap-2">
                   <button onClick={() => startEdit(v)} className="rounded bg-yellow-600 px-2 py-1 text-xs text-white">
-                    Editar
+                    Edit
                   </button>
                   <button onClick={() => removeVehicle(v.id)} className="rounded bg-red-600 px-2 py-1 text-xs text-white">
-                    Deletar
+                    Delete
                   </button>
                 </div>
               </div>
